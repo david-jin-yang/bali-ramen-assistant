@@ -44,7 +44,7 @@ def load_all_documents():
         parts = file_path.parts
         if "chain_wide" in parts:
             location = "chain_wide"
-            access = "executive_only"
+            access = "all"
         elif "location_" in parts[-2]:
             location = parts[-2]
             if "inventory" in file_path.name:
