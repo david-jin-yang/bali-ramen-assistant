@@ -55,10 +55,16 @@ def load_all_documents():
             location = "unknown"
             access = "all"
 
+        # build a readable context prefix so every chunk knows where it came from
+        location_label = location.replace("_", " ").title() if location != "chain_wide" else "Chain-Wide"
+        doc_label = file_path.stem.replace("_", " ").title()
+        context_prefix = f"[Location: {location_label} | Document: {doc_label}]\n\n"
+
         chunks = chunk_text(text)
         for chunk in chunks:
-            embedding = get_embedding(chunk)
-            all_chunks.append(chunk)
+            chunk_with_context = context_prefix + chunk
+            embedding = get_embedding(chunk_with_context)
+            all_chunks.append(chunk_with_context)
             all_metadata.append({
                 "location": location,
                 "access": access,
