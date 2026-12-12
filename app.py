@@ -68,21 +68,21 @@ def show_chat():
 
         role_questions = {
             "executive": [
-                "What were Downtown's net sales for the week of August 4, 2026?",
+                "What were Downtown's daily sales on August 4, 2026?",
                 "What were Northgate's daily sales on November 3, 2026?",
                 "What was Westside's labor cost percentage in January 2025?",
-                "What is the standard PPA across all locations?",
+                "What locations does Bali Ramen operate?",
                 "What is the chain-wide food cost target?",
             ],
             "district": [
-                "What were Downtown's net sales for the week of August 4, 2026?",
+                "What were Downtown's daily sales on August 4, 2026?",
                 "What was Westside's labor cost percentage in January 2025?",
                 "What inventory does Downtown need to order this week?",
                 "What was the top day of the week at Downtown in early August 2026?",
                 "What are the overtime hours for Westside in January 2025?",
             ],
             "gm": [
-                "What were our net sales for the week of August 4, 2026?",
+                "What were our daily sales on August 4, 2026?",
                 "What was our labor cost percentage in January 2025?",
                 "What inventory do we need to order this week?",
                 "What is the bowls per labor hour target?",
