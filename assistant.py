@@ -47,7 +47,7 @@ def search(query, user, top_k=5):
       return results
 
 def get_answer(query, user):
-      results = search(query, user)
+      results = search(query, user, top_k=20)
 
       if not results:
           return "I don't have that information in the available documents."
