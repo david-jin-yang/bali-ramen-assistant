@@ -63,6 +63,44 @@ def show_chat():
             st.session_state.clear()
             st.rerun()
 
+        st.divider()
+        st.markdown("### 💡 Example Questions")
+
+        role_questions = {
+            "executive": [
+                "What is the highest performing store?",
+                "What are the net sales for Downtown in 2026?",
+                "What are our standard operating procedures?",
+                "What is the chain-wide food cost target?",
+                "How is Westside performing compared to last year?",
+            ],
+            "district": [
+                "What were last week's sales at Downtown?",
+                "What is the current inventory status at Westside?",
+                "Are there any staffing issues at my locations?",
+                "What is the food cost percentage this month?",
+                "What are the top selling menu items?",
+            ],
+            "gm": [
+                "What is this week's labor cost?",
+                "What inventory do I need to order?",
+                "What are my store's sales this month?",
+                "What is the current food cost percentage?",
+                "What are the opening and closing procedures?",
+            ],
+            "manager": [
+                "What are the opening procedures?",
+                "How do I handle a customer complaint?",
+                "What is the standard portion size for tonkotsu?",
+                "What are the food safety requirements?",
+                "What is the daily checklist?",
+            ],
+        }
+
+        questions = role_questions.get(user["role"], [])
+        for q in questions:
+            st.markdown(f"- {q}")
+
 # main app logic
 if "user" not in st.session_state:
     show_login()
