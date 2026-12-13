@@ -20,6 +20,16 @@ def show_login():
         else:
             st.error("Invalid email or password.")
 
+    with st.expander("Demo Accounts"):
+        st.markdown("""
+| Role | Email | Password |
+|---|---|---|
+| Executive | executive@baliramen.com | executive123 |
+| District Manager | district1@baliramen.com | district123 |
+| General Manager | gm@baliramen.com | gm123 |
+| Manager | manager@baliramen.com | manager123 |
+        """)
+
 def show_chat():
     user = st.session_state.user
 
