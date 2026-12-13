@@ -1,8 +1,21 @@
 # Bali Ramen Assistant
 
-A role-based RAG (Retrieval-Augmented Generation) management assistant for Bali Ramen, a fictional 4-location ramen chain.
+A role-based RAG (Retrieval-Augmented Generation) management assistant for Bali Ramen, a fictional 4-location ramen chain. Users log in with a role-specific account and ask natural-language questions about their restaurant's operations, sales, and inventory. Access is restricted by both role level and location.
 
-## Setup
+## Live Demo
+
+https://bali-ramen-assistant.streamlit.app
+
+## Demo Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Executive | executive@baliramen.com | executive123 |
+| District Manager | district1@baliramen.com | district123 |
+| General Manager | gm@baliramen.com | gm123 |
+| Manager | manager@baliramen.com | manager123 |
+
+## Setup (Local)
 
 1. Clone the repo
 2. Create a virtual environment: `python3 -m venv venv && source venv/bin/activate`
@@ -13,11 +26,11 @@ A role-based RAG (Retrieval-Augmented Generation) management assistant for Bali 
    ```
 5. Run the app: `streamlit run app.py`
 
-## Demo Accounts
+## Project Structure
 
-| Email | Password | Role |
-|---|---|---|
-| executive@baliramen.com | executive123 | Executive |
-| district1@baliramen.com | district123 | District Manager |
-| gm@baliramen.com | gm123 | General Manager |
-| manager@baliramen.com | manager123 | Manager |
+- `app.py` — Streamlit UI (login screen, chat interface, sidebar)
+- `assistant.py` — RAG pipeline (embedding, FAISS search, role filtering, GPT answer generation)
+- `load_documents.py` — One-time ingestion script that chunks documents, generates embeddings, and builds the FAISS index
+- `users.py` — Demo user accounts with roles and location access
+- `documents/` — Synthetic markdown files (weekly summaries, daily reports, inventory, operations manual)
+- `database/` — Pre-built FAISS index and chunk/metadata pickle files (committed so Streamlit Cloud can serve them without re-indexing)
