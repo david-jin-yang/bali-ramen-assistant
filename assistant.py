@@ -2,7 +2,7 @@ import os
 import pickle
 import numpy as np
 import faiss
-from openai import OpenAI
+from openai import OpenAI, AuthenticationError, RateLimitError, APITimeoutError, APIError
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,10 +23,19 @@ with open(os.path.join(DB_DIR, "metadata.pkl"), "rb") as f:
 
 def search(query, user, top_k=5):
       # embed the question
-      response = client.embeddings.create(
-          model="text-embedding-3-small",
-          input=query
-      )
+      try:
+          response = client.embeddings.create(
+              model="text-embedding-3-small",
+              input=query
+          )
+      except AuthenticationError:
+          raise RuntimeError("Invalid OpenAI API key. Please check your configuration.")
+      except RateLimitError:
+          raise RuntimeError("OpenAI rate limit reached. Please wait a moment and try again.")
+      except APITimeoutError:
+          raise RuntimeError("Request timed out. Please try again.")
+      except APIError as e:
+          raise RuntimeError(f"OpenAI API error: {e}")
       query_embedding = np.array([response.data[0].embedding], dtype="float32")
 
       # search all chunks (only 135 total, so this is fast and reliable)
@@ -68,10 +77,19 @@ def get_answer(query, user):
 
   Answer:"""
 
-      response = client.chat.completions.create(
-          model="gpt-4o-mini",
-          messages=[{"role": "user", "content": prompt}],
-          temperature=0.2
-      )
+      try:
+          response = client.chat.completions.create(
+              model="gpt-4o-mini",
+              messages=[{"role": "user", "content": prompt}],
+              temperature=0.2
+          )
+      except AuthenticationError:
+          return "Authentication error: Invalid API key."
+      except RateLimitError:
+          return "Rate limit reached. Please wait a moment and try again."
+      except APITimeoutError:
+          return "Request timed out. Please try again."
+      except APIError as e:
+          return f"An API error occurred: {e}"
 
       return response.choices[0].message.content
