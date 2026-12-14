@@ -1,11 +1,34 @@
 import streamlit as st
+import pickle
+import os
 from assistant import get_answer
 from users import USERS
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def get_loaded_documents():
+    with open(os.path.join(BASE_DIR, "database", "metadata.pkl"), "rb") as f:
+        metadata = pickle.load(f)
+    # group unique sources by location
+    docs = {}
+    for m in metadata:
+        loc = m["location"].replace("_", " ").title()
+        src = m["source"]
+        if loc not in docs:
+            docs[loc] = set()
+        docs[loc].add(src)
+    return docs, len(metadata)
 
 st.set_page_config(page_title="Bali Ramen Assistant", page_icon="🍜", layout="centered")
 
 def show_login():
-    st.title("Bali Ramen Assistant")
+    st.title("🍜 Bali Ramen Assistant")
+    st.markdown("""
+A role-based management assistant for **Bali Ramen**, a 4-location ramen chain.
+Ask natural-language questions about sales, operations, inventory, and more.
+Access is restricted by your role and location — managers see only what's relevant to them.
+    """)
+    st.divider()
     st.subheader("Please sign in")
 
     email = st.text_input("Email")
@@ -49,6 +72,11 @@ def show_chat():
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            if message["role"] == "assistant" and message.get("sources"):
+                with st.expander("Sources"):
+                    for s in message["sources"]:
+                        loc = s["location"].replace("_", " ").title()
+                        st.caption(f"📄 {s['source']} — {loc}")
 
     # chat input
     if prompt := st.chat_input("Ask a question about your restaurant..."):
@@ -58,10 +86,15 @@ def show_chat():
 
         with st.chat_message("assistant"):
             with st.spinner("Searching documents..."):
-                answer = get_answer(prompt, user)
+                answer, sources = get_answer(prompt, user)
             st.markdown(answer)
+            if sources:
+                with st.expander("Sources"):
+                    for s in sources:
+                        loc = s["location"].replace("_", " ").title()
+                        st.caption(f"📄 {s['source']} — {loc}")
 
-        st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.session_state.messages.append({"role": "assistant", "content": answer, "sources": sources})
 
     # sign out in sidebar
     with st.sidebar:
@@ -72,6 +105,15 @@ def show_chat():
         if st.button("Sign Out"):
             st.session_state.clear()
             st.rerun()
+
+        st.divider()
+        st.markdown("### 📂 Loaded Documents")
+        docs, total_chunks = get_loaded_documents()
+        st.caption(f"{total_chunks} chunks indexed")
+        for location, sources in sorted(docs.items()):
+            st.markdown(f"**{location}**")
+            for src in sorted(sources):
+                st.markdown(f"- {src}")
 
         st.divider()
         st.markdown("### 💡 Example Questions")
