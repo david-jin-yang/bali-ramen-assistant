@@ -21,10 +21,24 @@ def get_loaded_documents(user=None):
         loc = m["location"].replace("_", " ").title()
         src = m["source"]
         if loc not in docs:
-            docs[loc] = set()
-        docs[loc].add(src)
+            docs[loc] = {}
+        if src not in docs[loc]:
+            docs[loc][src] = m["location"]
         total += 1
     return docs, total
+
+def get_doc_preview(location: str, source: str) -> str:
+    """Return the first 300 characters of a document file as a preview."""
+    if location == "chain_wide":
+        path = os.path.join(BASE_DIR, "documents", "chain_wide", source)
+    else:
+        path = os.path.join(BASE_DIR, "documents", "locations", location, source)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read(600).strip()
+        return content[:300] + "..." if len(content) >= 300 else content
+    except FileNotFoundError:
+        return "Preview unavailable."
 
 st.set_page_config(page_title="Bali Ramen Assistant", page_icon="🍜", layout="centered")
 
@@ -119,8 +133,10 @@ def show_chat():
         st.caption(f"{total_chunks} chunks indexed")
         for location, sources in sorted(docs.items()):
             st.markdown(f"**{location}**")
-            for src in sorted(sources):
-                st.markdown(f"- {src}")
+            for src, raw_location in sorted(sources.items()):
+                with st.expander(src):
+                    preview = get_doc_preview(raw_location, src)
+                    st.caption(preview)
 
         st.divider()
         st.markdown("### 💡 Example Questions")
