@@ -27,7 +27,7 @@ def get_loaded_documents(user=None):
         total += 1
     return docs, total
 
-def get_doc_preview(location: str, source: str) -> str:
+def get_doc_preview(location, source):
     """Return the first 300 characters of a document file as a preview."""
     if location == "chain_wide":
         path = os.path.join(BASE_DIR, "documents", "chain_wide", source)

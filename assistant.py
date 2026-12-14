@@ -17,7 +17,7 @@ class RAGPipeline:
     document chunks, then passes them to GPT to generate a grounded answer.
     """
 
-    def __init__(self, db_dir: str, api_key: str):
+    def __init__(self, db_dir, api_key):
         """Initialize the pipeline by loading the FAISS index and document chunks.
 
         Args:
@@ -33,7 +33,7 @@ class RAGPipeline:
         with open(os.path.join(db_dir, "metadata.pkl"), "rb") as f:
             self.metadata = pickle.load(f)
 
-    def _embed(self, text: str) -> np.ndarray:
+    def _embed(self, text):
         """Convert text to a float32 embedding vector using OpenAI.
 
         Args:
@@ -61,7 +61,7 @@ class RAGPipeline:
 
         return np.array([response.data[0].embedding], dtype="float32")
 
-    def search(self, query: str, user: dict, top_k: int = 20):
+    def search(self, query, user, top_k = 20):
         """Find the most relevant chunks for a query, filtered by user access.
 
         Args:
@@ -75,7 +75,7 @@ class RAGPipeline:
         query_embedding = self._embed(query)
 
         # search all chunks by L2 distance
-        _, indices = self.index.search(query_embedding, len(self.chunks))
+        distances, indices = self.index.search(query_embedding, len(self.chunks))
 
         results = []
         sources = []
@@ -102,7 +102,7 @@ class RAGPipeline:
 
         return results, sources
 
-    def get_answer(self, query: str, user: dict):
+    def get_answer(self, query, user):
         """Generate a grounded answer to the user's query using retrieved context.
 
         Args:
@@ -157,6 +157,6 @@ _pipeline = RAGPipeline(
 )
 
 
-def get_answer(query: str, user: dict):
+def get_answer(query, user):
     """Module-level convenience wrapper around RAGPipeline.get_answer."""
     return _pipeline.get_answer(query, user)
