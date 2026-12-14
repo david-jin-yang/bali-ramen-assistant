@@ -6,18 +6,25 @@ from users import USERS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-def get_loaded_documents():
+def get_loaded_documents(user=None):
     with open(os.path.join(BASE_DIR, "database", "metadata.pkl"), "rb") as f:
         metadata = pickle.load(f)
-    # group unique sources by location
+    # group unique sources by location, filtered by user access if provided
     docs = {}
+    total = 0
     for m in metadata:
+        if user:
+            if m["access"] not in user["access"]:
+                continue
+            if user["locations"] != ["all"] and m["location"] != "chain_wide" and m["location"] not in user["locations"]:
+                continue
         loc = m["location"].replace("_", " ").title()
         src = m["source"]
         if loc not in docs:
             docs[loc] = set()
         docs[loc].add(src)
-    return docs, len(metadata)
+        total += 1
+    return docs, total
 
 st.set_page_config(page_title="Bali Ramen Assistant", page_icon="🍜", layout="centered")
 
@@ -108,7 +115,7 @@ def show_chat():
 
         st.divider()
         st.markdown("### 📂 Loaded Documents")
-        docs, total_chunks = get_loaded_documents()
+        docs, total_chunks = get_loaded_documents(user)
         st.caption(f"{total_chunks} chunks indexed")
         for location, sources in sorted(docs.items()):
             st.markdown(f"**{location}**")
